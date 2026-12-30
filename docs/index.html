@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Gravity Four</title>
+  <style>
+    body {
+      margin: 5vh auto;
+      width: min(940px, 90%);
+      font: 16px/1.6 system-ui;
+      background: #101725;
+      color: #eef4ff;
+    }
+    a,
+    small {
+      color: #7de4ce;
+    }
+    h1 {
+      font-size: clamp(34px, 5vw, 58px);
+      letter-spacing: -0.05em;
+      line-height: 1.05;
+    }
+    section,
+    aside {
+      background: #1b273a;
+      border-radius: 18px;
+      padding: 24px;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) 2fr;
+      gap: 16px;
+    }
+    select {
+      display: block;
+      width: 100%;
+      background: #101725;
+      color: white;
+      border: 1px solid #465670;
+      padding: 12px;
+      border-radius: 8px;
+      font: inherit;
+      margin: 6px 0 20px;
+    }
+    h2 {
+      margin: 0 0 20px;
+      font-size: 28px;
+    }
+    p {
+      color: #bcc9dc;
+      max-width: 75ch;
+    }
+    .bar {
+      height: 12px;
+      margin: 6px 0 22px;
+      border-radius: 4px;
+      background: #344660;
+    }
+    .bar div {
+      background: #78e3cd;
+      height: 100%;
+      border-radius: 4px;
+    }
+    b {
+      float: right;
+    }
+    figure {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 0 auto 16px;
+      max-width: 186px;
+    }
+    i {
+      border-radius: 50%;
+      background: #0c1320;
+      aspect-ratio: 1;
+      text-align: center;
+      font: 600 20px/2 system-ui;
+    }
+    .X {
+      background: #7de4ce;
+      color: #101725;
+    }
+    .O {
+      background: #fda765;
+      color: #101725;
+    }
+    @media (max-width: 700px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      b {
+        float: none;
+        display: block;
+      }
+    }
+  </style>
+  <small>GRAVITY FOUR / SEARCH LAB</small>
+  <h1>Can more search change the move?</h1>
+  <p>
+    X moves next. Three in a row wins. Column 3 is the only winning move against
+    perfect play. Compare recorded Monte Carlo tree searches on the same
+    position with seed 108.
+  </p>
+  <main>
+    <aside>
+      <figure aria-label="Board position">
+        <i class="."></i><i class="."></i><i class="."></i><i class="."></i
+        ><i class="O">O</i><i class="."></i><i class="."></i><i class="O">O</i
+        ><i class="X">X</i><i class="."></i><i class="."></i><i class="X">X</i
+        ><i class="O">O</i><i class="."></i><i class="X">X</i><i class="O">O</i>
+      </figure>
+      <label
+        >Simulations<select id="a">
+          <option>32</option>
+          <option selected>64</option>
+          <option>128</option>
+          <option>256</option>
+          <option>500</option>
+          <option>1000</option>
+        </select></label
+      ><label
+        >Policy<select id="b">
+          <option value="yes">Tactical</option>
+          <option value="no">Plain</option>
+        </select></label
+      >
+    </aside>
+    <section id="out" aria-live="polite"></section>
+  </main>
+  <p>
+    Bars show the fraction of visits to each column. The estimated return ranges
+    from −1 to +1. A single seed cannot establish performance across positions.
+  </p>
+  <a href="https://github.com/Kiranmai890/gravity-four-search"
+    >View code and experiment details ↗</a
+  >
+  <script src="results.js"></script>
+  <script>
+    const read = (id) => document.getElementById(id).value;
+    function bar(label, score, detail) {
+      return (
+        "<div>" +
+        label +
+        "<b>" +
+        detail +
+        '</b></div><div class="bar"><div style="width:' +
+        100 * score +
+        '%"></div></div>'
+      );
+    }
+    function render() {
+      const row = results.find(
+        (r) =>
+          r.budget === Number(read("a")) &&
+          r.tactical === (read("b") === "yes"),
+      );
+      document.getElementById("out").innerHTML =
+        "<small>Selected move</small><h2>Column " +
+        row.column +
+        "</h2>" +
+        row.candidates
+          .map((c) =>
+            bar(
+              "Column " + c.column,
+              c.visits / row.budget,
+              c.visits + " visits · " + c.value.toFixed(2) + " return",
+            ),
+          )
+          .join("") +
+        "<p>" +
+        (row.column === 3
+          ? "Found the winning move."
+          : "Missed the winning move.") +
+        "</p>";
+    }
+    document.addEventListener("change", render);
+    render();
+  </script>
+</html>
